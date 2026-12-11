@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Printing Interactive Study Guide</title>
+  <!-- Load Tailwind CSS for responsive utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              950: '#052e16',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+            },
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base typography & smooth transitions */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f0fdf4;
+      color: #052e16;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline fill-in-the-blank input styling */
+    .blank-input {
+      display: inline-block;
+      min-width: 110px;
+      max-width: 240px;
+      padding: 2px 8px;
+      margin: 2px 3px;
+      border: 1.5px solid #86efac;
+      border-bottom: 2px solid #059669;
+      border-radius: 6px;
+      background-color: #f8faf9;
+      color: #052e16;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.15s ease;
+    }
+
+    .blank-input:focus {
+      outline: none;
+      background-color: #d1fae5;
+      border-color: #059669;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+    }
+
+    .blank-input.filled {
+      background-color: #ecfdf5;
+      border-color: #059669;
+    }
+
+    /* Auto-growing textarea helper */
+    textarea.study-textarea {
+      resize: vertical;
+      min-height: 64px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea.study-textarea:focus {
+      outline: none;
+      border-color: #059669;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+    }
+
+    /* Flashcard 3D flip animation */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 250px;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      border-radius: 1rem;
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Dedicated Print Stylesheet */
+    @media print {
+      @page {
+        margin: 0.55in;
+        size: letter;
+      }
+
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10.5pt !important;
+        line-height: 1.4 !important;
+      }
+
+      /* Hide interactive-only toolbars, buttons, hints, modals, and tabs */
+      .no-print,
+      #action-toolbar,
+      #lesson-nav-bar,
+      #flashcard-modal,
+      #quiz-me-modal,
+      #toast-container,
+      #confirm-modal,
+      .hint-toggle-btn,
+      .hint-box,
+      .add-custom-btn,
+      .delete-custom-btn,
+      .word-chip-tip {
+        display: none !important;
+      }
+
+      /* Force all lessons to display even if a single-lesson tab was selected */
+      .lesson-section {
+        display: block !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1.5px solid #cbd5e1 !important;
+        margin-bottom: 18px !important;
+        background: #ffffff !important;
+      }
+
+      .lesson-body {
+        display: block !important;
+      }
+
+      header.main-header {
+        background: #ffffff !important;
+        color: #064e3b !important;
+        border-bottom: 2px solid #064e3b !important;
+        padding: 0 0 12px 0 !important;
+        margin-bottom: 14px !important;
+        box-shadow: none !important;
+      }
+
+      header.main-header h1,
+      header.main-header p {
+        color: #064e3b !important;
+      }
+
+      .student-info-card {
+        border: 1.5px solid #94a3b8 !important;
+        background: #f8fafc !important;
+        box-shadow: none !important;
+        margin-bottom: 14px !important;
+      }
+
+      .blank-input {
+        border: none !important;
+        border-bottom: 1.5px solid #052e16 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        padding: 0 4px !important;
+        min-width: 90px !important;
+        color: #000000 !important;
+      }
+
+      input[type="text"],
+      textarea.study-textarea {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+
+      /* Print helper mirror so long textarea responses never clip */
+      .print-mirror {
+        display: block !important;
+        white-space: pre-wrap;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 6px 8px;
+        min-height: 44px;
+        font-size: 10pt;
+        color: #000000;
+      }
+
+      textarea.study-textarea {
+        display: none !important;
+      }
+
+      .vocab-table th {
+        background-color: #ecfdf5 !important;
+        color: #064e3b !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header Banner -->
+  <header class="main-header bg-forest-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <!-- Inline 3D Printer Nozzle SVG Icon -->
+        <div class="p-2.5 bg-brand-500/20 border border-brand-400/40 rounded-xl shrink-0 no-print">
+          <svg class="w-8 h-8 text-brand-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3h12v4H6z"></path>
+            <path d="M8 7h8v4l-3 4h-2l-3-4V7z"></path>
+            <path d="M12 15v3"></path>
+            <path d="M4 21h16"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-400 mb-1 no-print">
+            <span>Unit Study Guide • Lessons 1–5</span>
+            <span id="autosave-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 text-[11px] font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+              Saved to Browser
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">3D Printing Study Guide</h1>
+          <p class="text-emerald-100 text-sm mt-1 max-w-2xl">
+            Complete vocabulary definitions, add your own notes and examples, practice with flashcards or Quiz Me, and download or print your personal copy.
+          </p>
+        </div>
+      </div>
+
+      <!-- Overall Progress Pill -->
+      <div class="bg-forest-950/75 border border-emerald-700/70 rounded-xl p-3.5 min-w-[210px] no-print">
+        <div class="flex items-center justify-between text-xs font-semibold text-emerald-100 mb-1.5">
+          <span>Study Completion</span>
+          <span id="progress-percent" class="text-brand-400 font-bold">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-forest-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-brand-400 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+        </div>
+        <p id="progress-detail" class="text-[11px] text-emerald-200/80 mt-1.5">0 of 34 prompts completed</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Action Toolbar (Save Copy, Print, Flashcards, Quiz Me, Hints, Backup/Reset) -->
+  <div id="action-toolbar" class="bg-white border-b border-emerald-200 sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Download Standalone Student HTML Copy -->
+        <button type="button" onclick="downloadStudentCopy()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer" title="Save a personal HTML copy with all your answers included">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Save My Copy (.html)</span>
+        </button>
+
+        <!-- Print / Save PDF -->
+        <button type="button" onclick="prepareAndPrint()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-forest-900 hover:bg-forest-800 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span>Print / Save PDF</span>
+        </button>
+
+        <!-- Flashcard Study Mode -->
+        <button type="button" onclick="openFlashcards()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-lime-100 hover:bg-lime-200 text-forest-950 border border-lime-400 font-semibold text-xs sm:text-sm transition cursor-pointer">
+          <svg class="w-4 h-4 text-forest-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Flashcard Quiz</span>
+        </button>
+
+        <!-- Quiz Me Practice Mode -->
+        <button type="button" onclick="openQuizMe()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-forest-950 border border-emerald-300 font-semibold text-xs sm:text-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+          <span>Quiz Me</span>
+        </button>
+
+        <!-- Toggle Study Hints Globally -->
+        <button type="button" onclick="toggleAllHints()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-50 hover:bg-brand-100 text-forest-900 border border-brand-200 font-semibold text-xs sm:text-sm transition cursor-pointer">
+          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          <span id="global-hints-label">Toggle Study Hints</span>
+        </button>
+      </div>
+
+      <!-- Data Backup / Restore / Reset -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="syncToCloud(true)" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition">
+          Save Progress
+        </button>
+        <button type="button" onclick="exportJSON()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-forest-800 border border-emerald-200 font-medium text-xs transition cursor-pointer" title="Download backup file to move work to another device">
+          <span>Export Data (.json)</span>
+        </button>
+        <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-forest-800 border border-emerald-200 font-medium text-xs transition cursor-pointer" title="Load a saved JSON backup file">
+          <span>Import Data</span>
+          <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSON(event)" />
+        </label>
+        <button type="button" onclick="requestReset()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-medium text-xs transition cursor-pointer" title="Clear all answers and start fresh">
+          <span>Reset Copy</span>
+        </button>
+      </div>
+    </div>
+  </div>
+    <!-- Main Content Container -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- Student Information & Lesson Checklist Card -->
+    <section class="student-info-card bg-white rounded-2xl border border-emerald-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label for="student-name" class="block text-xs font-bold uppercase tracking-wider text-forest-800 mb-1">First Name</label>
+          <input type="text" id="student-name" data-field="studentName" autocomplete="given-name" placeholder="First name" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50/40 focus:bg-white focus:border-brand-600 focus:outline-none text-sm font-semibold text-forest-950" />
+        </div>
+        <div>
+          <label for="student-last-initial" class="block text-xs font-bold uppercase tracking-wider text-forest-800 mb-1">Last Initial</label>
+          <input type="text" id="student-last-initial" data-field="lastInitial" maxlength="1" autocomplete="off" placeholder="Last initial" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50/40 focus:bg-white focus:border-brand-600 focus:outline-none text-sm font-semibold text-forest-950 uppercase" />
+        </div>
+        <div>
+          <label for="student-period" class="block text-xs font-bold uppercase tracking-wider text-forest-800 mb-1">Class / Period</label>
+          <input type="text" id="student-period" data-field="studentPeriod" placeholder="e.g., 7th" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50/40 focus:bg-white focus:border-brand-600 focus:outline-none text-sm font-semibold text-forest-950" />
+        </div>
+        <div>
+          <label for="student-date" class="block text-xs font-bold uppercase tracking-wider text-forest-800 mb-1">Date</label>
+          <input type="text" id="student-date" data-field="studentDate" placeholder="MM/DD/YYYY" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50/40 focus:bg-white focus:border-brand-600 focus:outline-none text-sm font-semibold text-forest-950" />
+        </div>
+      </div>
+
+      <!-- Lesson 1–5 Completion Checklist -->
+      <div class="pt-3.5 border-t border-emerald-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-forest-900">Lesson 1–5 Completion Checklist</span>
+          <span class="text-[11px] text-forest-700 no-print">Auto-updates as you complete vocabulary & checkpoint questions (or click to check off)</span>
+        </div>
+        <div id="lesson-checklist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- Quick How-To Banner -->
+      <div class="pt-3 border-t border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-forest-800 no-print">
+        <p>
+          <strong class="text-forest-950">Your Personal Copy:</strong> Your work saves in this browser and to your class Cloudflare database when you enter your first name, last initial, and period. Click <strong>Save My Copy (.html)</strong> anytime to download a personal copy.
+        </p>
+        <span class="text-brand-700 font-semibold shrink-0">Tip: Click any Word Bank chip to insert it!</span>
+      </div>
+    </section>
+
+    <!-- Lesson Filter Tabs & Expand/Collapse Controls -->
+    <nav id="lesson-nav-bar" class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 no-print" aria-label="Lesson Filter">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-tab="all" onclick="setActiveTab('all')" class="lesson-tab px-4 py-2 rounded-xl font-semibold text-sm bg-forest-900 text-white shadow-sm transition cursor-pointer">
+          All Lessons (1–5)
+        </button>
+        <button type="button" data-tab="lesson1" onclick="setActiveTab('lesson1')" class="lesson-tab px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer">
+          Lesson 1: Intro
+        </button>
+        <button type="button" data-tab="lesson2" onclick="setActiveTab('lesson2')" class="lesson-tab px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer">
+          Lesson 2: Axes
+        </button>
+        <button type="button" data-tab="lesson3" onclick="setActiveTab('lesson3')" class="lesson-tab px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer">
+          Lesson 3: CAD
+        </button>
+        <button type="button" data-tab="lesson4" onclick="setActiveTab('lesson4')" class="lesson-tab px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer">
+          Lesson 4: Slicing
+        </button>
+        <button type="button" data-tab="lesson5" onclick="setActiveTab('lesson5')" class="lesson-tab px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer">
+          Lesson 5: Design
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 self-end md:self-center bg-white px-3 py-1.5 rounded-xl border border-emerald-200">
+        <button type="button" onclick="expandCollapseAll(true)" class="text-xs font-bold text-brand-700 hover:underline cursor-pointer">Expand All</button>
+        <span class="text-emerald-300">|</span>
+        <button type="button" onclick="expandCollapseAll(false)" class="text-xs font-semibold text-slate-600 hover:underline cursor-pointer">Collapse All</button>
+      </div>
+    </nav>
+
+    <!-- Dynamic Lessons Container -->
+    <div id="lessons-container" class="space-y-6"></div>
+
+    <!-- Unit Summary, Mastery Self-Check & Additional Notes -->
+    <section id="unit-summary-section" class="lesson-section bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
+      <div class="bg-forest-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-400">Wrap-Up & Quiz Prep</span>
+          <h2 class="text-lg sm:text-xl font-bold">Unit Summary, Confidence Check & Self-Reflection</h2>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Lesson Confidence Tracker -->
+        <div>
+          <h3 class="text-sm font-bold text-forest-950 mb-2">Lesson Mastery Self-Rating (Click to mark your readiness before the quiz)</h3>
+          <div id="mastery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Additional Student Notes & Self-Reflection -->
+        <div>
+          <label for="unit-extra-notes" class="block text-sm font-bold text-forest-950 mb-1.5">
+            Additional Class Notes, Self-Reflection, or Questions to Ask Before the Quiz
+          </label>
+          <textarea id="unit-extra-notes" data-field="unitExtraNotes" rows="4" placeholder="Add extra vocabulary terms from class, 3D printer safety rules, design challenge brainstorms, or questions for your teacher..." class="study-textarea w-full p-3 rounded-xl border border-emerald-300 bg-emerald-50/40 focus:bg-white text-sm text-forest-950"></textarea>
+          <div class="print-mirror hidden" data-mirror-for="unit-extra-notes"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-forest-800/75 no-print">
+    3D Printing Interactive Study Guide • Built for student note-taking, self-quizzing, and printing.
+  </footer>
+    <!-- Flashcard Quiz Modal -->
+  <div id="flashcard-modal" class="fixed inset-0 z-50 hidden bg-forest-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="flashcard-modal-title">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-emerald-200 overflow-hidden">
+      <div class="bg-forest-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="flashcard-modal-title" class="font-bold text-lg">Vocabulary Flashcard Practice</h3>
+          <p id="flashcard-counter" class="text-xs text-brand-400 font-semibold">Card 1 of 24</p>
+        </div>
+        <button type="button" onclick="closeFlashcards()" class="p-1.5 rounded-lg hover:bg-white/10 text-emerald-200 hover:text-white transition cursor-pointer" aria-label="Close flashcards">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6">
+        <!-- Lesson Filter inside Flashcards -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <select id="flashcard-lesson-filter" onchange="filterFlashcards()" class="px-3 py-1.5 rounded-lg border border-emerald-300 text-xs font-semibold text-forest-900 bg-emerald-50">
+            <option value="all">All Lessons + Custom Terms</option>
+            <option value="lesson1">Lesson 1: What is 3D Printing?</option>
+            <option value="lesson2">Lesson 2: The Axes</option>
+            <option value="lesson3">Lesson 3: Digital to Physical</option>
+            <option value="lesson4">Lesson 4: Slicing & G-Code</option>
+            <option value="lesson5">Lesson 5: Design Thinking</option>
+          </select>
+          <button type="button" onclick="shuffleFlashcards()" class="px-3 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-forest-900 text-xs font-semibold transition cursor-pointer">
+            Shuffle Deck
+          </button>
+        </div>
+
+        <!-- Flip Card -->
+        <div class="perspective-1000 cursor-pointer select-none" onclick="flipFlashcard()">
+          <div id="flashcard-inner" class="flashcard-inner">
+            <!-- Front -->
+            <div class="flashcard-face bg-gradient-to-br from-emerald-50 to-teal-100/70 border-2 border-brand-500/40 shadow-inner text-center">
+              <span id="fc-lesson-tag" class="px-2.5 py-0.5 rounded-full bg-brand-600/15 text-brand-700 text-xs font-bold uppercase tracking-wider mb-3">Lesson 1</span>
+              <h4 id="fc-term" class="text-2xl sm:text-3xl font-extrabold text-forest-950">Additive manufacturing</h4>
+              <p class="text-xs text-forest-700 mt-4">Click card to reveal definition</p>
+            </div>
+            <!-- Back -->
+            <div class="flashcard-face flashcard-back bg-forest-900 text-white border-2 border-brand-400 text-center">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-400 mb-2">Definition</span>
+              <p id="fc-definition" class="text-base sm:text-lg font-medium leading-relaxed"></p>
+              <p id="fc-student-note" class="text-xs text-lime-300 mt-3 italic"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center justify-between mt-5 gap-3">
+          <button type="button" onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-forest-900 font-semibold text-sm transition cursor-pointer">
+            ← Previous
+          </button>
+          <button type="button" onclick="flipFlashcard()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition cursor-pointer">
+            Flip Card
+          </button>
+          <button type="button" onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-forest-900 font-semibold text-sm transition cursor-pointer">
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Me Practice Modal -->
+  <div id="quiz-me-modal" class="fixed inset-0 z-50 hidden bg-forest-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="quiz-me-title">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-emerald-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="bg-forest-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="quiz-me-title" class="font-bold text-lg">Quiz Me: 3D Printing</h3>
+          <p id="quiz-me-counter" class="text-xs text-brand-400 font-semibold">Question 1</p>
+        </div>
+        <button type="button" onclick="closeQuizMe()" class="p-1.5 rounded-lg hover:bg-white/10 text-emerald-200 hover:text-white transition cursor-pointer" aria-label="Close Quiz Me">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 sm:p-6 overflow-y-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <select id="quiz-lesson-filter" onchange="filterQuizMe()" class="w-full sm:w-auto px-3 py-2 rounded-lg border border-emerald-300 text-sm font-semibold text-forest-900 bg-emerald-50">
+            <option value="all">All Lessons</option>
+            <option value="lesson1">Lesson 1: What is 3D Printing?</option>
+            <option value="lesson2">Lesson 2: The Axes</option>
+            <option value="lesson3">Lesson 3: Digital to Physical</option>
+            <option value="lesson4">Lesson 4: Slicing & G-Code</option>
+            <option value="lesson5">Lesson 5: Design Thinking</option>
+          </select>
+          <p id="quiz-me-score" class="text-xs font-semibold text-forest-700">0 known · 0 need practice</p>
+        </div>
+        <div id="quiz-me-card" class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 p-5 sm:p-7 min-h-[220px]">
+          <p id="quiz-me-lesson" class="text-xs uppercase tracking-wider font-extrabold text-brand-700 mb-3">Lesson 1</p>
+          <p id="quiz-me-kind" class="text-[11px] uppercase tracking-wider font-bold text-slate-500 mb-2">Vocabulary</p>
+          <h4 id="quiz-me-prompt" class="text-xl sm:text-2xl font-extrabold text-forest-950 leading-snug">What does this term mean?</h4>
+          <div id="quiz-me-hint" class="hidden mt-4 p-3 rounded-xl bg-lime-100 border border-lime-300 text-sm text-forest-950"></div>
+          <div id="quiz-me-answer" class="hidden mt-3 p-3 rounded-xl bg-white border border-emerald-300 text-sm text-forest-950 leading-relaxed"></div>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button type="button" onclick="revealQuizHint()" class="px-3 py-2 rounded-lg bg-lime-100 hover:bg-lime-200 text-forest-900 border border-lime-300 text-xs font-bold">Show Hint</button>
+          <button type="button" onclick="revealQuizAnswer()" class="px-3 py-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-forest-900 border border-emerald-300 text-xs font-bold">Reveal Answer / Key Ideas</button>
+        </div>
+        <div id="quiz-me-rating" class="mt-5">
+          <p class="text-sm font-bold text-forest-950 mb-2">How well do you know this?</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="rateQuizItem('known')" class="px-3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">I Know It</button>
+            <button type="button" onclick="rateQuizItem('practice')" class="px-3 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-sm">Need Practice</button>
+          </div>
+        </div>
+        <div id="quiz-me-finished" class="hidden mt-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+          <h4 class="font-extrabold text-forest-950 text-lg">Practice Set Complete!</h4>
+          <p id="quiz-me-finished-detail" class="text-sm text-forest-800 mt-1"></p>
+          <button type="button" onclick="restartQuizMe()" class="mt-3 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">Practice Again</button>
+        </div>
+        <div class="flex items-center justify-between gap-3 mt-5">
+          <button type="button" onclick="previousQuizItem()" class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-forest-900 font-semibold text-sm">← Previous</button>
+          <button type="button" onclick="nextQuizItem()" class="px-4 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white font-semibold text-sm">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-forest-950/65 backdrop-blur-xs flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-emerald-200">
+      <h3 class="text-lg font-bold text-forest-950">Reset Your Study Guide Copy?</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        This will erase all your typed definitions, checkpoint answers, notes, and custom vocabulary terms in this browser. Make sure you have saved a copy or exported a backup first!
+      </p>
+      <div class="flex items-center justify-end gap-2.5 mt-5">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-forest-900 font-semibold text-sm cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm cursor-pointer">
+          Yes, Clear Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- Embedded Student State Snapshot Placeholder (Populated when saving standalone .html copy) -->
+  <script id="embedded-student-data" type="application/json">null</script>
+
+  <script>
+    /**
+     * Curriculum Data Structure for Lessons 1 - 5
+     * Preserves all original vocabulary terms, fill-in prompts, word banks, and checkpoint questions.
+     */
+    const STUDY_GUIDE_DATA = [
+      {
+        id: 'lesson1',
+        number: 1,
+        shortTitle: 'Lesson 1: What is 3D Printing?',
+        title: 'Lesson 1: What is 3D Printing?',
+        intro: 'In Lesson 1, we explore how physical objects are created using two fundamentally different manufacturing approaches: adding material step-by-step versus carving material away from a solid block. We also examine the basic components of a 3D printer and how melted plastic forms solid objects.',
+        wordBank: [
+          'Additive manufacturing',
+          'Subtractive manufacturing',
+          'Filament',
+          'Extruder',
+          'Layer'
+        ],
+        vocab: [
+          {
+            id: 'l1_v1',
+            term: 'Additive manufacturing',
+            template: 'Making something by adding material {0} by {1}.',
+            blanks: ['layer', 'layer'],
+            fullAnswer: 'Making something by adding material layer by layer.'
+          },
+          {
+            id: 'l1_v2',
+            term: 'Subtractive manufacturing',
+            template: 'Making something by {0} {1} {2}.',
+            blanks: ['cutting / carving', 'material', 'away'],
+            fullAnswer: 'Making something by cutting / carving material away.'
+          },
+          {
+            id: 'l1_v3',
+            term: 'Filament',
+            template: 'The spool of plastic string that the printer melts and uses as its "{0}."',
+            blanks: ['ink / glue'],
+            fullAnswer: 'The spool of plastic string that the printer melts and uses as its "ink / glue."'
+          },
+          {
+            id: 'l1_v4',
+            term: 'Extruder',
+            template: 'The part of the printer that heats and squeezes out the filament; it acts as the "{0}" of the robot glue gun.',
+            blanks: ['nozzle / tip'],
+            fullAnswer: 'The part of the printer that heats and squeezes out the filament; it acts as the "nozzle / tip" of the robot glue gun.'
+          },
+          {
+            id: 'l1_v5',
+            term: 'Layer',
+            template: 'One thin {0} of material. Stacking many of these builds a whole object.',
+            blanks: ['slice / sheet'],
+            fullAnswer: 'One thin slice / sheet of material. Stacking many of these builds a whole object.'
+          }
+        ],
+        checkpoints: [
+          {
+            id: 'l1_q1',
+            question: '1. Compare additive manufacturing with subtractive manufacturing. Give one real-world example of each.'
+          },
+          {
+            id: 'l1_q2',
+            question: '2. What role does the extruder play when using filament to construct a print?'
+          }
+        ]
+      },
+      {
+        id: 'lesson2',
+        number: 2,
+        shortTitle: 'Lesson 2: The Axes',
+        title: 'Lesson 2: The Axes',
+        intro: 'In Lesson 2, we focus on spatial dimensions and directional movement. 3D printers rely on numerical coordinates to navigate three-dimensional space accurately and build physical models step-by-step.',
+        wordBank: [
+          'Sequence',
+          'Coordinates',
+          'Z axis',
+          'Y axis',
+          'X axis',
+          'Axis'
+        ],
+        vocab: [
+          {
+            id: 'l2_v1',
+            term: 'Sequence',
+            template: 'A list of steps arranged in a {0}.',
+            blanks: ['specific order'],
+            fullAnswer: 'A list of steps arranged in a specific order.'
+          },
+          {
+            id: 'l2_v2',
+            term: 'Coordinates',
+            template: 'A set of numbers that name an {0}, such as (x, y).',
+            blanks: ['exact location / position'],
+            fullAnswer: 'A set of numbers that name an exact location / position, such as (x, y).'
+          },
+          {
+            id: 'l2_v3',
+            term: 'Z axis',
+            template: 'The direction controlling {0} movement.',
+            blanks: ['up and down (vertical)'],
+            fullAnswer: 'The direction controlling up and down (vertical) movement.'
+          },
+          {
+            id: 'l2_v4',
+            term: 'Y axis',
+            template: 'The direction controlling {0} movement.',
+            blanks: ['front to back (depth)'],
+            fullAnswer: 'The direction controlling front to back (depth) movement.'
+          },
+          {
+            id: 'l2_v5',
+            term: 'X axis',
+            template: 'The direction controlling {0} movement.',
+            blanks: ['left to right (horizontal)'],
+            fullAnswer: 'The direction controlling left to right (horizontal) movement.'
+          },
+          {
+            id: 'l2_v6',
+            term: 'Axis',
+            template: 'A direction the printer can move. There are {0} total axes in 3D space.',
+            blanks: ['three (3)'],
+            fullAnswer: 'A direction the printer can move. There are three (3) total axes in 3D space.'
+          }
+        ],
+        checkpoints: [
+          {
+            id: 'l2_q1',
+            question: '1. How do X, Y, and Z axes work together to position the printer nozzle in 3D space?'
+          },
+          {
+            id: 'l2_q2',
+            question: '2. Why is sequence critical when programming a computer or specifying printer instructions?'
+          }
+        ]
+      },
+      {
+        id: 'lesson3',
+        number: 3,
+        shortTitle: 'Lesson 3: Digital to Physical',
+        title: 'Lesson 3: Digital to Physical',
+        intro: 'Lesson 3 introduces Computer Aided Design (CAD), the software tools used to build digital 3D models before printing. You will learn how to break down complex designs, join basic shapes, rescale components, and navigate the virtual build plate.',
+        wordBank: [
+          'Decompose',
+          'Group',
+          'Scaling',
+          'Workplane',
+          'CAD'
+        ],
+        vocab: [
+          {
+            id: 'l3_v1',
+            term: 'Decompose',
+            template: 'To break a big object or problem into {0}.',
+            blanks: ['smaller, simpler parts'],
+            fullAnswer: 'To break a big object or problem into smaller, simpler parts.'
+          },
+          {
+            id: 'l3_v2',
+            term: 'Group',
+            template: 'Joining two or more shapes together so they become {0}.',
+            blanks: ['one single object'],
+            fullAnswer: 'Joining two or more shapes together so they become one single object.'
+          },
+          {
+            id: 'l3_v3',
+            term: 'Scaling',
+            template: 'Making a shape {0} without changing what it is.',
+            blanks: ['bigger or smaller'],
+            fullAnswer: 'Making a shape bigger or smaller without changing what it is.'
+          },
+          {
+            id: 'l3_v4',
+            term: 'Workplane',
+            template: 'The flat surface in CAD where you place your shapes; it acts like the {0} of a real 3D printer.',
+            blanks: ['build plate / print bed'],
+            fullAnswer: 'The flat surface in CAD where you place your shapes; it acts like the build plate / print bed of a real 3D printer.'
+          },
+          {
+            id: 'l3_v5',
+            term: 'CAD',
+            template: 'Stands for {0}. A program that lets you build a 3D model on a computer.',
+            blanks: ['Computer Aided Design'],
+            fullAnswer: 'Stands for Computer Aided Design. A program that lets you build a 3D model on a computer.'
+          }
+        ],
+        checkpoints: [
+          {
+            id: 'l3_q1',
+            question: '1. How does decomposing a complex object (like a mug or a house) make it easier to design in CAD?'
+          },
+          {
+            id: 'l3_q2',
+            question: '2. What happens when you group multiple shapes together on the workplane?'
+          }
+        ]
+      },
+      {
+        id: 'lesson4',
+        number: 4,
+        shortTitle: 'Lesson 4: Slicing & G-Code',
+        title: 'Lesson 4: Slicing and the Language of Printers',
+        intro: 'Lesson 4 covers the technical process of turning digital 3D models into physical prints. We differentiate between physical computer parts and digital programs, examine print settings like infill and supports, and explore printer instructions.',
+        wordBank: [
+          'Software',
+          'Hardware',
+          'Supports',
+          'Infill',
+          'G Code',
+          'Slicer'
+        ],
+        vocab: [
+          {
+            id: 'l4_v1',
+            term: 'Software',
+            template: 'The programs and instructions that {0}.',
+            blanks: ['tell a computer or printer what to do'],
+            fullAnswer: 'The programs and instructions that tell a computer or printer what to do.'
+          },
+          {
+            id: 'l4_v2',
+            term: 'Hardware',
+            template: 'The physical machine and parts you {0}.',
+            blanks: ['can touch'],
+            fullAnswer: 'The physical machine and parts you can touch.'
+          },
+          {
+            id: 'l4_v3',
+            term: 'Supports',
+            template: 'Extra material the printer adds to hold up parts that would {0}.',
+            blanks: ['droop or fall (overhangs)'],
+            fullAnswer: 'Extra material the printer adds to hold up parts that would droop or fall (overhangs).'
+          },
+          {
+            id: 'l4_v4',
+            term: 'Infill',
+            template: 'The pattern {0} a print. Higher density makes it stronger but uses more plastic and time.',
+            blanks: ['inside'],
+            fullAnswer: 'The pattern inside a print. Higher density makes it stronger but uses more plastic and time.'
+          },
+          {
+            id: 'l4_v5',
+            term: 'G Code',
+            template: 'The language the printer reads, consisting mostly of {0} like G1 X10 Y20.',
+            blanks: ['coordinates / movement commands'],
+            fullAnswer: 'The language the printer reads, consisting mostly of coordinates / movement commands like G1 X10 Y20.'
+          },
+          {
+            id: 'l4_v6',
+            term: 'Slicer',
+            template: 'A computer program that turns a 3D model into {0} for the printer.',
+            blanks: ['layers and G-Code instructions'],
+            fullAnswer: 'A computer program that turns a 3D model into layers and G-Code instructions for the printer.'
+          }
+        ],
+        checkpoints: [
+          {
+            id: 'l4_q1',
+            question: '1. Why is a slicer program necessary before sending a CAD model to a 3D printer?'
+          },
+          {
+            id: 'l4_q2',
+            question: '2. When would a print require supports, and why is infill density important?'
+          }
+        ]
+      },
+      {
+        id: 'lesson5',
+        number: 5,
+        shortTitle: 'Lesson 5: Design Thinking',
+        title: 'Lesson 5: Design Thinking',
+        intro: 'In Lesson 5, we look at the engineering design process. Great design centers on human needs, testing early prototypes, and continually refining solutions through iteration.',
+        wordBank: [
+          'Iterate',
+          'Human centered design',
+          'User',
+          'Prototype'
+        ],
+        vocab: [
+          {
+            id: 'l5_v1',
+            term: 'Iterate',
+            template: 'To {0}, learn what works, {1}, and try again.',
+            blanks: ['test / build', 'make improvements'],
+            fullAnswer: 'To test / build, learn what works, make improvements, and try again.'
+          },
+          {
+            id: 'l5_v2',
+            term: 'Human centered design',
+            template: 'Designing by starting with the {0}, not just what looks cool.',
+            blanks: ['needs of the person / user'],
+            fullAnswer: 'Designing by starting with the needs of the person / user, not just what looks cool.'
+          },
+          {
+            id: 'l5_v3',
+            term: 'User',
+            template: 'The person who will {0} the thing you design.',
+            blanks: ['use'],
+            fullAnswer: 'The person who will use the thing you design.'
+          },
+          {
+            id: 'l5_v4',
+            term: 'Prototype',
+            template: 'An early {0} version of a design created to test ideas quickly.',
+            blanks: ['rough / testable'],
+            fullAnswer: 'An early rough / testable version of a design created to test ideas quickly.'
+          }
+        ],
+                checkpoints: [
+          {
+            id: 'l5_q1',
+            question: '1. How does creating a prototype support the process of iteration?'
+          },
+          {
+            id: 'l5_q2',
+            question: '2. Why should designers prioritize the needs of the user when starting a project?'
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = '3d_printing_study_guide_v1';
+
+    // Default state factory
+    function getDefaultState() {
+      return {
+        studentName: '',
+        lastInitial: '',
+        studentPeriod: '',
+        studentDate: new Date().toLocaleDateString('en-US'),
+        blanks: {},
+        notes: {},
+        checkpoints: {},
+        customTerms: {
+          lesson1: [],
+          lesson2: [],
+          lesson3: [],
+          lesson4: [],
+          lesson5: []
+        },
+        checklistOverrides: {
+          lesson1: false,
+          lesson2: false,
+          lesson3: false,
+          lesson4: false,
+          lesson5: false
+        },
+        collapsedLessons: {},
+        mastery: {
+          lesson1: 'not-started',
+          lesson2: 'not-started',
+          lesson3: 'not-started',
+          lesson4: 'not-started',
+          lesson5: 'not-started'
+        },
+        unitExtraNotes: '',
+        quizResults: {},
+        cloudIdentity: ''
+      };
+    }
+
+    let appState = getDefaultState();
+    let activeTab = 'all';
+    let lastFocusedBlank = null;
+    let globalHintsVisible = false;
+
+    // Flashcard state
+    let flashcardDeck = [];
+    let currentCardIndex = 0;
+
+    /**
+     * Load student state from embedded JSON (if opened from a downloaded copy) or localStorage
+     */
+    function loadState() {
+      try {
+        const embeddedEl = document.getElementById('embedded-student-data');
+        if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
+          const parsedEmbedded = JSON.parse(embeddedEl.textContent);
+          if (parsedEmbedded && typeof parsedEmbedded === 'object') {
+            appState = mergeState(parsedEmbedded);
+            saveState(true);
+            return;
+          }
+        }
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          appState = mergeState(JSON.parse(saved));
+        }
+        if (!appState.cloudIdentity && appState.studentName && appState.lastInitial && appState.studentPeriod) {
+          appState.cloudIdentity = `${appState.studentName.toLowerCase()}|${appState.lastInitial.toLowerCase()}|${appState.studentPeriod.toLowerCase()}`;
+        }
+      } catch (err) {
+        console.error('Error loading saved study guide data:', err);
+      }
+    }
+
+    function mergeState(parsed) {
+      const def = getDefaultState();
+      const oldName = (parsed.studentName || '').trim();
+      const nameParts = oldName.split(/\s+/).filter(Boolean);
+      const needsLegacyNameSplit = !parsed.lastInitial && nameParts.length > 1;
+      return {
+        ...def,
+        ...parsed,
+        studentName: needsLegacyNameSplit ? nameParts[0] : (parsed.studentName || ''),
+        lastInitial: parsed.lastInitial || (needsLegacyNameSplit ? nameParts[nameParts.length - 1].charAt(0).toUpperCase() : ''),
+        customTerms: { ...def.customTerms, ...(parsed.customTerms || {}) },
+        checklistOverrides: { ...def.checklistOverrides, ...(parsed.checklistOverrides || {}) },
+        collapsedLessons: { ...def.collapsedLessons, ...(parsed.collapsedLessons || {}) },
+        mastery: { ...def.mastery, ...(parsed.mastery || {}) },
+        quizResults: { ...(def.quizResults || {}), ...(parsed.quizResults || {}) }
+      };
+    }
+
+    /**
+     * Save current appState to localStorage and update UI progress
+     */
+    function saveState(silent = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if (!silent && typeof queueCloudSync === 'function') queueCloudSync();
+        updateProgress();
+        syncPrintMirrors();
+
+        if (!silent) {
+          const badge = document.getElementById('autosave-badge');
+          if (badge) {
+            badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Saved just now';
+          }
+        }
+      } catch (err) {
+        console.error('Failed to save to localStorage:', err);
+      }
+    }
+
+    /**
+     * Escape HTML entities safely
+     */
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Render all 5 lesson sections and populate saved student responses
+     */
+    function renderStudyGuide() {
+      const container = document.getElementById('lessons-container');
+      container.innerHTML = '';
+
+      STUDY_GUIDE_DATA.forEach((lesson) => {
+        const isCollapsed = !!appState.collapsedLessons[lesson.id];
+        const section = document.createElement('section');
+        section.id = `section-${lesson.id}`;
+        section.className = 'lesson-section bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden';
+
+        // Word bank chips HTML
+        const wordBankChips = lesson.wordBank.map((word) => `
+          <button
+            type="button"
+            onclick="insertWordFromBank('${escapeHTML(word)}')"
+            class="px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-forest-800 border border-emerald-300 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            title="Click to insert '${escapeHTML(word)}' into the active fill-in blank"
+          >
+            ${escapeHTML(word)}
+          </button>
+        `).join('');
+
+        // Built-in Vocabulary Table Rows
+        const vocabRowsHTML = lesson.vocab.map((item) => {
+          let formattedTemplate = escapeHTML(item.template);
+          item.blanks.forEach((hintVal, bIdx) => {
+            const key = `${item.id}_${bIdx}`;
+            const savedVal = appState.blanks[key] || '';
+            const filledClass = savedVal.trim() ? 'filled' : '';
+            const inputWidth = Math.max(105, hintVal.length * 8 + 20);
+            const inputHTML = `<input
+              type="text"
+              data-blank-key="${key}"
+              value="${escapeHTML(savedVal)}"
+              placeholder="type here..."
+              aria-label="${escapeHTML(item.term)} blank ${bIdx + 1}"
+              style="width: ${inputWidth}px;"
+              onfocus="lastFocusedBlank = this"
+              oninput="handleBlankInput('${key}', this)"
+              class="blank-input ${filledClass}"
+            />`;
+            formattedTemplate = formattedTemplate.replace(`{${bIdx}}`, inputHTML);
+          });
+
+          const savedNote = appState.notes[item.id] || '';
+
+          return `
+            <tr class="border-b border-emerald-100 hover:bg-emerald-50/40 transition align-top">
+              <td class="p-3.5 sm:p-4 font-bold text-forest-950 text-sm sm:text-base w-full md:w-1/4 block md:table-cell bg-emerald-50/40 md:bg-transparent">
+                <div class="flex items-center justify-between md:block">
+                  <span>${escapeHTML(item.term)}</span>
+                  <button
+                    type="button"
+                    onclick="toggleHint('hint-${item.id}')"
+                    class="hint-toggle-btn md:mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100/80 hover:bg-lime-200 text-forest-800 text-[11px] font-semibold transition cursor-pointer"
+                  >
+                    <span>Hint / Check</span>
+                  </button>
+                </div>
+              </td>
+              <td class="p-3.5 sm:p-4 text-sm sm:text-[15px] text-slate-800 leading-relaxed w-full md:w-2/5 block md:table-cell">
+                <div>${formattedTemplate}</div>
+                <div id="hint-${item.id}" class="hint-box ${globalHintsVisible ? '' : 'hidden'} mt-2 p-2.5 rounded-lg bg-lime-50 border border-lime-300 text-xs text-forest-950">
+                  <strong class="font-bold">Sample Definition:</strong> ${escapeHTML(item.fullAnswer)}
+                </div>
+              </td>
+              <td class="p-3.5 sm:p-4 w-full md:w-[35%] block md:table-cell">
+                <label class="block md:hidden text-[11px] font-bold uppercase tracking-wider text-forest-700 mb-1">Student Notes / Real-World Example</label>
+                <textarea
+                  id="note-${item.id}"
+                  rows="2"
+                  placeholder="Add an example, memory trick, or class note..."
+                  oninput="handleNoteInput('${item.id}', this.value)"
+                  class="study-textarea w-full p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/30 focus:bg-white text-xs sm:text-sm text-forest-950"
+                >${escapeHTML(savedNote)}</textarea>
+                <div class="print-mirror hidden" data-mirror-for="note-${item.id}">${escapeHTML(savedNote)}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+                const customList = appState.customTerms[lesson.id] || [];
+        const customRowsHTML = customList.map((cItem) => `
+          <tr class="border-b border-emerald-200 bg-lime-50/40 align-top">
+            <td class="p-3.5 sm:p-4 w-full md:w-1/4 block md:table-cell">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-forest-800 bg-lime-200 px-2 py-0.5 rounded-full">Student Added</span>
+                <button type="button" onclick="deleteCustomTerm('${lesson.id}', '${cItem.id}')" class="delete-custom-btn text-xs text-rose-600 hover:text-rose-800 font-semibold cursor-pointer" title="Remove custom term">Remove</button>
+              </div>
+              <input
+                type="text"
+                value="${escapeHTML(cItem.term)}"
+                placeholder="Custom Term..."
+                oninput="updateCustomTerm('${lesson.id}', '${cItem.id}', 'term', this.value)"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white font-bold text-sm text-forest-950"
+              />
+            </td>
+            <td class="p-3.5 sm:p-4 w-full md:w-2/5 block md:table-cell">
+              <textarea
+                id="custom-def-${cItem.id}"
+                rows="2"
+                placeholder="Write your definition..."
+                oninput="updateCustomTerm('${lesson.id}', '${cItem.id}', 'definition', this.value)"
+                class="study-textarea w-full p-2.5 rounded-lg border border-emerald-300 bg-white text-sm text-forest-950"
+              >${escapeHTML(cItem.definition)}</textarea>
+              <div class="print-mirror hidden" data-mirror-for="custom-def-${cItem.id}">${escapeHTML(cItem.definition)}</div>
+            </td>
+            <td class="p-3.5 sm:p-4 w-full md:w-[35%] block md:table-cell">
+              <textarea
+                id="custom-note-${cItem.id}"
+                rows="2"
+                placeholder="Add example or diagram description..."
+                oninput="updateCustomTerm('${lesson.id}', '${cItem.id}', 'note', this.value)"
+                class="study-textarea w-full p-2.5 rounded-lg border border-emerald-300 bg-white text-xs sm:text-sm text-forest-950"
+              >${escapeHTML(cItem.note)}</textarea>
+              <div class="print-mirror hidden" data-mirror-for="custom-note-${cItem.id}">${escapeHTML(cItem.note)}</div>
+            </td>
+          </tr>
+        `).join('');
+
+        // Checkpoint Questions HTML
+        const checkpointsHTML = lesson.checkpoints.map((cp) => {
+          const savedAns = appState.checkpoints[cp.id] || '';
+          return `
+            <div class="bg-emerald-50/40 rounded-xl border border-emerald-200 p-4">
+              <label for="${cp.id}" class="block font-bold text-forest-950 text-sm sm:text-[15px] mb-2">
+                ${escapeHTML(cp.question)}
+              </label>
+              <textarea
+                id="${cp.id}"
+                rows="3"
+                placeholder="Type your response here..."
+                oninput="handleCheckpointInput('${cp.id}', this.value)"
+                class="study-textarea w-full p-3 rounded-lg border border-emerald-300 bg-white text-sm text-forest-950"
+              >${escapeHTML(savedAns)}</textarea>
+              <div class="print-mirror hidden" data-mirror-for="${cp.id}">${escapeHTML(savedAns)}</div>
+            </div>
+          `;
+        }).join('');
+
+        section.innerHTML = `
+          <!-- Lesson Header -->
+          <div class="bg-forest-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start gap-3">
+              <button
+                type="button"
+                onclick="toggleLessonCollapse('${lesson.id}')"
+                class="mt-0.5 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer no-print"
+                title="Expand or Collapse Lesson"
+                aria-label="Toggle ${escapeHTML(lesson.title)}"
+              >
+                <svg class="w-4 h-4 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-400">Module ${lesson.number} of 5</span>
+                <h2 class="text-lg sm:text-xl font-bold">${escapeHTML(lesson.title)}</h2>
+              </div>
+            </div>
+            <span id="badge-${lesson.id}" class="inline-flex items-center self-start sm:self-center px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-emerald-100 no-print">
+              0 / ${lesson.vocab.length + lesson.checkpoints.length} Completed
+            </span>
+          </div>
+
+          <div class="lesson-body p-5 sm:p-6 space-y-6 ${isCollapsed ? 'hidden' : ''}">
+            <!-- Lesson Intro -->
+            <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed bg-emerald-50/50 p-4 rounded-xl border border-emerald-200/80">
+              ${escapeHTML(lesson.intro)}
+            </p>
+
+            <!-- Word Bank -->
+            <div class="bg-brand-50 border border-brand-500/30 rounded-xl p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-forest-950">Word Bank</span>
+                <span class="word-chip-tip text-[11px] text-forest-700">Click any blank below, then click a word chip to insert it</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${wordBankChips}
+              </div>
+            </div>
+
+            <!-- Vocabulary Table -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-base font-bold text-forest-950">Fill-in Vocabulary Table</h3>
+                <button
+                  type="button"
+                  onclick="addCustomTerm('${lesson.id}')"
+                  class="add-custom-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lime-100 hover:bg-lime-200 text-forest-950 border border-lime-400 text-xs font-bold transition cursor-pointer"
+                >
+                  <span>+ Add Your Own Term / Note</span>
+                </button>
+              </div>
+
+              <div class="overflow-x-auto rounded-xl border border-emerald-200">
+                <table class="vocab-table w-full text-left border-collapse">
+                  <thead class="hidden md:table-header-group bg-emerald-100/70 border-b border-emerald-200 text-xs font-bold uppercase tracking-wider text-forest-900">
+                    <tr>
+                      <th class="p-3.5 w-1/4">Vocabulary Term</th>
+                      <th class="p-3.5 w-2/5">Definition / Description</th>
+                      <th class="p-3.5 w-[35%]">Student Notes / Real-World Example</th>
+                    </tr>
+                  </thead>
+                  <tbody class="block md:table-row-group">
+                    ${vocabRowsHTML}
+                    ${customRowsHTML}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Checkpoint Questions -->
+            <div>
+              <h3 class="text-base font-bold text-forest-950 mb-3">${escapeHTML(lesson.title.split(':')[0])} Checkpoint Questions</h3>
+              <div class="space-y-3.5">
+                ${checkpointsHTML}
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(section);
+      });
+
+      // Populate top student info fields & extra notes
+      document.getElementById('student-name').value = appState.studentName || '';
+      document.getElementById('student-last-initial').value = appState.lastInitial || '';
+      document.getElementById('student-period').value = appState.studentPeriod || '';
+      document.getElementById('student-date').value = appState.studentDate || '';
+      document.getElementById('unit-extra-notes').value = appState.unitExtraNotes || '';
+
+      renderMasteryGrid();
+      setActiveTab(activeTab);
+      updateProgress();
+      syncPrintMirrors();
+    }
+
+    /**
+     * Render Lesson 1–5 Completion Checklist inside the Student Info Card
+     */
+    function renderLessonChecklist(completionMap) {
+      const grid = document.getElementById('lesson-checklist-grid');
+      if (!grid) return;
+
+      grid.innerHTML = STUDY_GUIDE_DATA.map((lesson) => {
+        const autoDone = completionMap && completionMap[lesson.id];
+        const isChecked = autoDone || !!appState.checklistOverrides[lesson.id];
+
+        return `
+          <button
+            type="button"
+            onclick="toggleChecklistItem('${lesson.id}')"
+            class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              isChecked
+                ? 'bg-emerald-100/80 border-brand-600 text-forest-950 font-bold'
+                : 'bg-emerald-50/30 border-emerald-200 text-slate-700 hover:bg-emerald-50 font-medium'
+            }"
+          >
+            <span class="w-4 h-4 rounded flex items-center justify-center shrink-0 border ${
+              isChecked ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-emerald-400'
+            }">
+              ${isChecked ? '✓' : ''}
+            </span>
+            <span class="text-xs leading-tight">${escapeHTML(lesson.shortTitle)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleChecklistItem(lessonId) {
+      appState.checklistOverrides[lessonId] = !appState.checklistOverrides[lessonId];
+      saveState();
+    }
+
+    /**
+     * Render Lesson Mastery Confidence Selector in Unit Summary
+     */
+    function renderMasteryGrid() {
+      const grid = document.getElementById('mastery-grid');
+      if (!grid) return;
+
+      const levels = [
+        { key: 'not-started', label: 'Need Practice', style: 'bg-slate-100 text-slate-700 border-slate-300' },
+        { key: 'reviewing', label: 'Getting There', style: 'bg-lime-100 text-forest-900 border-lime-400' },
+        { key: 'mastered', label: 'Quiz Ready!', style: 'bg-emerald-200 text-forest-950 border-brand-600' }
+      ];
+
+      grid.innerHTML = STUDY_GUIDE_DATA.map((lesson) => {
+        const current = appState.mastery[lesson.id] || 'not-started';
+        const buttons = levels.map((lvl) => {
+          const isSelected = current === lvl.key;
+          return `
+            <button
+              type="button"
+              onclick="setLessonMastery('${lesson.id}', '${lvl.key}')"
+              class="w-full py-1 px-2 rounded-md text-[11px] font-semibold border transition cursor-pointer ${
+                isSelected ? lvl.style + ' ring-2 ring-brand-500/40' : 'bg-white text-slate-500 border-emerald-200 hover:bg-emerald-50/50'
+              }"
+            >
+              ${lvl.label}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/40 flex flex-col justify-between gap-2">
+            <div class="text-xs font-bold text-forest-950">${escapeHTML(lesson.title)}</div>
+            <div class="flex flex-col gap-1">${buttons}</div>
+          </div>
+        `;
+      }).join('');
+    }
+        /**
+     * Input Handlers
+     */
+    function handleBlankInput(key, inputEl) {
+      appState.blanks[key] = inputEl.value;
+      if (inputEl.value.trim()) {
+        inputEl.classList.add('filled');
+      } else {
+        inputEl.classList.remove('filled');
+      }
+      saveState();
+    }
+
+    function handleNoteInput(vocabId, value) {
+      appState.notes[vocabId] = value;
+      saveState();
+    }
+
+    function handleCheckpointInput(cpId, value) {
+      appState.checkpoints[cpId] = value;
+      saveState();
+    }
+
+    function setLessonMastery(lessonId, status) {
+      appState.mastery[lessonId] = status;
+      saveState();
+      renderMasteryGrid();
+    }
+
+    function toggleLessonCollapse(lessonId) {
+      appState.collapsedLessons[lessonId] = !appState.collapsedLessons[lessonId];
+      saveState();
+      renderStudyGuide();
+    }
+
+    function expandCollapseAll(expand) {
+      STUDY_GUIDE_DATA.forEach((l) => {
+        appState.collapsedLessons[l.id] = !expand;
+      });
+      saveState();
+      renderStudyGuide();
+    }
+
+    function toggleAllHints() {
+      globalHintsVisible = !globalHintsVisible;
+      document.querySelectorAll('.hint-box').forEach((box) => {
+        box.classList.toggle('hidden', !globalHintsVisible);
+      });
+      const label = document.getElementById('global-hints-label');
+      if (label) {
+        label.textContent = globalHintsVisible ? 'Hide Study Hints' : 'Toggle Study Hints';
+      }
+      showToast(globalHintsVisible ? 'Sample definitions shown' : 'Sample definitions hidden');
+    }
+
+    /**
+     * Insert clicked Word Bank chip into the currently focused (or next empty) blank input
+     */
+    function insertWordFromBank(word) {
+      let target = lastFocusedBlank;
+      if (!target || !document.body.contains(target)) {
+        const inputs = Array.from(document.querySelectorAll('.blank-input'));
+        target = inputs.find((inp) => !inp.value.trim()) || inputs[0];
+      }
+
+      if (target) {
+        target.value = word;
+        target.focus();
+        const key = target.getAttribute('data-blank-key');
+        if (key) {
+          handleBlankInput(key, target);
+        }
+        showToast(`Inserted "${word}"`);
+      }
+    }
+
+    /**
+     * Toggle Sample Answer / Hint box
+     */
+    function toggleHint(hintId) {
+      const el = document.getElementById(hintId);
+      if (el) {
+        el.classList.toggle('hidden');
+      }
+    }
+
+    /**
+     * Add / Update / Delete Student Custom Vocabulary Rows
+     */
+    function addCustomTerm(lessonId) {
+      const newTerm = {
+        id: 'custom_' + Date.now(),
+        term: '',
+        definition: '',
+        note: ''
+      };
+      if (!appState.customTerms[lessonId]) {
+        appState.customTerms[lessonId] = [];
+      }
+      appState.customTerms[lessonId].push(newTerm);
+      saveState();
+      renderStudyGuide();
+      showToast('Added custom vocabulary row');
+    }
+
+    function updateCustomTerm(lessonId, customId, field, value) {
+      const list = appState.customTerms[lessonId] || [];
+      const item = list.find((t) => t.id === customId);
+      if (item) {
+        item[field] = value;
+        saveState();
+      }
+    }
+
+    function deleteCustomTerm(lessonId, customId) {
+      appState.customTerms[lessonId] = (appState.customTerms[lessonId] || []).filter((t) => t.id !== customId);
+      saveState();
+      renderStudyGuide();
+      showToast('Removed custom term');
+    }
+
+    /**
+     * Tab Navigation between All Lessons and Individual Lessons
+     */
+    function setActiveTab(tabKey) {
+      activeTab = tabKey;
+
+      document.querySelectorAll('.lesson-tab').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-tab') === tabKey;
+        if (isCurrent) {
+          btn.className = 'lesson-tab px-4 py-2 rounded-xl font-semibold text-sm bg-forest-900 text-white shadow-sm transition cursor-pointer';
+        } else {
+          btn.className = 'lesson-tab px-3.5 py-2 rounded-xl font-semibold text-sm bg-white text-forest-900 border border-emerald-200 hover:border-brand-500 transition cursor-pointer';
+        }
+      });
+
+      STUDY_GUIDE_DATA.forEach((lesson) => {
+        const sec = document.getElementById(`section-${lesson.id}`);
+        if (sec) {
+          if (tabKey === 'all' || tabKey === lesson.id) {
+            sec.classList.remove('hidden');
+          } else {
+            sec.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    /**
+     * Calculate & Display Completion Progress
+     */
+    function updateProgress() {
+      let totalPrompts = 0;
+      let completedPrompts = 0;
+      const completionMap = {};
+
+      STUDY_GUIDE_DATA.forEach((lesson) => {
+        let lessonTotal = lesson.vocab.length + lesson.checkpoints.length;
+        let lessonDone = 0;
+
+        lesson.vocab.forEach((v) => {
+          const allBlanksFilled = v.blanks.every((_, idx) => {
+            const val = appState.blanks[`${v.id}_${idx}`];
+            return val && val.trim().length > 0;
+          });
+          if (allBlanksFilled) lessonDone++;
+        });
+
+        lesson.checkpoints.forEach((cp) => {
+          const ans = appState.checkpoints[cp.id];
+          if (ans && ans.trim().length > 0) lessonDone++;
+        });
+
+        totalPrompts += lessonTotal;
+        completedPrompts += lessonDone;
+        completionMap[lesson.id] = lessonDone === lessonTotal;
+
+        const badge = document.getElementById(`badge-${lesson.id}`);
+        if (badge) {
+          badge.textContent = `${lessonDone} / ${lessonTotal} Completed`;
+          if (lessonDone === lessonTotal) {
+            badge.className = 'inline-flex items-center self-start sm:self-center px-3 py-1 rounded-full bg-emerald-400/25 text-emerald-100 border border-emerald-300/50 text-xs font-bold no-print';
+          } else {
+            badge.className = 'inline-flex items-center self-start sm:self-center px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-emerald-100 no-print';
+          }
+        }
+      });
+
+      renderLessonChecklist(completionMap);
+
+      const pct = totalPrompts > 0 ? Math.round((completedPrompts / totalPrompts) * 100) : 0;
+      const bar = document.getElementById('progress-bar');
+      const pctLabel = document.getElementById('progress-percent');
+      const detailLabel = document.getElementById('progress-detail');
+
+      if (bar) bar.style.width = `${pct}%`;
+      if (pctLabel) pctLabel.textContent = `${pct}%`;
+      if (detailLabel) detailLabel.textContent = `${completedPrompts} of ${totalPrompts} prompts completed`;
+    }
+
+    /**
+     * Sync print mirrors so multi-line textareas print cleanly without scroll clipping
+     */
+    function syncPrintMirrors() {
+      document.querySelectorAll('.print-mirror').forEach((mirror) => {
+        const targetId = mirror.getAttribute('data-mirror-for');
+        const sourceEl = document.getElementById(targetId);
+        if (sourceEl) {
+          mirror.textContent = sourceEl.value || ' ';
+        }
+      });
+    }
+
+    /**
+     * Print / Save as PDF handler
+     */
+    function prepareAndPrint() {
+      syncPrintMirrors();
+      window.print();
+    }
+
+    /**
+     * Download Standalone HTML Copy with all student work embedded inside
+     */
+    function downloadStudentCopy() {
+      syncPrintMirrors();
+      const clonedDoc = document.documentElement.cloneNode(true);
+
+      const embeddedScript = clonedDoc.querySelector('#embedded-student-data');
+      if (embeddedScript) {
+        embeddedScript.textContent = JSON.stringify(appState);
+      }
+
+      clonedDoc.querySelectorAll('input[type="text"]').forEach((inp) => {
+        if (inp.id === 'student-name') inp.setAttribute('value', appState.studentName || '');
+        if (inp.id === 'student-last-initial') inp.setAttribute('value', appState.lastInitial || '');
+        if (inp.id === 'student-period') inp.setAttribute('value', appState.studentPeriod || '');
+        if (inp.id === 'student-date') inp.setAttribute('value', appState.studentDate || '');
+        const bKey = inp.getAttribute('data-blank-key');
+        if (bKey) inp.setAttribute('value', appState.blanks[bKey] || '');
+      });
+
+      const htmlContent = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const safeName = (appState.studentName || 'Student')
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]+/g, '_');
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${safeName}_3D_Printing_Study_Guide.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Downloaded your personal HTML study guide copy!');
+    }
+
+    /**
+     * Export / Import JSON Backup
+     */
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const safeName = (appState.studentName || 'Student').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${safeName}_3D_Printing_Backup.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup file exported!');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === 'object') {
+            appState = mergeState(imported);
+            saveState();
+            renderStudyGuide();
+            showToast('Study guide backup restored!');
+          }
+        } catch (err) {
+          showToast('Invalid backup file.', true);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * Reset Confirmation Modal Handlers
+     */
+    function requestReset() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = getDefaultState();
+      saveState();
+      renderStudyGuide();
+      closeConfirmModal();
+      showToast('Your copy has been reset.');
+    }
+
+    /**
+     * Interactive Flashcard Quiz Logic
+     */
+    function buildFlashcardDeck(lessonFilter = 'all') {
+      const cards = [];
+      STUDY_GUIDE_DATA.forEach((lesson) => {
+        if (lessonFilter !== 'all' && lessonFilter !== lesson.id) return;
+
+        lesson.vocab.forEach((v) => {
+          cards.push({
+            lessonTitle: lesson.title,
+            term: v.term,
+            definition: v.fullAnswer,
+            studentNote: appState.notes[v.id] || ''
+          });
+        });
+
+        const customs = appState.customTerms[lesson.id] || [];
+        customs.forEach((c) => {
+          if (c.term && c.term.trim()) {
+            cards.push({
+              lessonTitle: `${lesson.title} (Custom)`,
+              term: c.term,
+              definition: c.definition || '(No definition added yet)',
+              studentNote: c.note || ''
+            });
+          }
+        });
+      });
+      return cards;
+    }
+
+    function openFlashcards() {
+      const filterEl = document.getElementById('flashcard-lesson-filter');
+      filterEl.value = activeTab;
+      flashcardDeck = buildFlashcardDeck(activeTab);
+      currentCardIndex = 0;
+      renderFlashcard();
+      document.getElementById('flashcard-modal').classList.remove('hidden');
+    }
+
+    function closeFlashcards() {
+      document.getElementById('flashcard-modal').classList.add('hidden');
+    }
+
+    function filterFlashcards() {
+      const val = document.getElementById('flashcard-lesson-filter').value;
+      flashcardDeck = buildFlashcardDeck(val);
+      currentCardIndex = 0;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = flashcardDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [flashcardDeck[i], flashcardDeck[j]] = [flashcardDeck[j], flashcardDeck[i]];
+      }
+      currentCardIndex = 0;
+      renderFlashcard();
+      showToast('Flashcards shuffled!');
+    }
+
+    function renderFlashcard() {
+      const inner = document.getElementById('flashcard-inner');
+      inner.classList.remove('is-flipped');
+
+      if (!flashcardDeck.length) {
+        document.getElementById('flashcard-counter').textContent = '0 cards';
+        document.getElementById('fc-term').textContent = 'No cards available';
+        document.getElementById('fc-definition').textContent = '';
+        return;
+      }
+
+      const card = flashcardDeck[currentCardIndex];
+      document.getElementById('flashcard-counter').textContent = `Card ${currentCardIndex + 1} of ${flashcardDeck.length}`;
+      document.getElementById('fc-lesson-tag').textContent = card.lessonTitle;
+      document.getElementById('fc-term').textContent = card.term;
+      document.getElementById('fc-definition').textContent = card.definition;
+      document.getElementById('fc-student-note').textContent = card.studentNote
+        ? `Your note: "${card.studentNote}"`
+        : '';
+    }
+
+    function flipFlashcard() {
+      document.getElementById('flashcard-inner').classList.toggle('is-flipped');
+    }
+
+    function nextFlashcard() {
+      if (!flashcardDeck.length) return;
+      currentCardIndex = (currentCardIndex + 1) % flashcardDeck.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (!flashcardDeck.length) return;
+      currentCardIndex = (currentCardIndex - 1 + flashcardDeck.length) % flashcardDeck.length;
+      renderFlashcard();
+    }
+
+    /**
+     * Quiz Me: active-recall practice built from the guide's own vocabulary,
+     * checkpoint prompts, and student-added vocabulary.
+     */
+    let quizMeDeck = [];
+    let quizMeIndex = 0;
+
+    function buildQuizMeDeck(lessonFilter = 'all') {
+      const deck = [];
+      STUDY_GUIDE_DATA.forEach((lesson) => {
+        if (lessonFilter !== 'all' && lessonFilter !== lesson.id) return;
+
+        lesson.vocab.forEach((item) => {
+          deck.push({
+            id: `vocab_${item.id}`,
+            lessonId: lesson.id,
+            lessonTitle: lesson.shortTitle,
+            kind: 'Vocabulary',
+            prompt: `What does “${item.term}” mean?`,
+            hint: `Think about the role, purpose, or action connected to ${item.term.toLowerCase()} in this lesson.`,
+            answer: item.fullAnswer
+          });
+        });
+                lesson.checkpoints.forEach((item) => {
+          deck.push({
+            id: `checkpoint_${item.id}`,
+            lessonId: lesson.id,
+            lessonTitle: lesson.shortTitle,
+            kind: 'Checkpoint Question',
+            prompt: item.question,
+            hint: `Review these lesson ideas: ${lesson.wordBank.join(', ')}. Think through how they connect to the question.`,
+            answer: `Key ideas to consider: ${lesson.wordBank.join(', ')}. Explain your answer in your own words and compare it with your notes and the lesson material.`
+          });
+        });
+
+        (appState.customTerms[lesson.id] || []).forEach((item) => {
+          if (item.term && item.term.trim()) {
+            deck.push({
+              id: `custom_${item.id}`,
+              lessonId: lesson.id,
+              lessonTitle: `${lesson.shortTitle} (Your Term)`,
+              kind: 'Your Vocabulary',
+              prompt: `What does “${item.term}” mean?`,
+              hint: 'Try to recall the definition or example you added to your study guide.',
+              answer: item.definition || 'You have not added a definition for this term yet.'
+            });
+          }
+        });
+      });
+      return deck;
+    }
+
+    function openQuizMe() {
+      const filter = activeTab || 'all';
+      document.getElementById('quiz-lesson-filter').value = filter;
+      quizMeDeck = buildQuizMeDeck(filter);
+      quizMeIndex = 0;
+      document.getElementById('quiz-me-modal').classList.remove('hidden');
+      renderQuizMeItem();
+    }
+
+    function closeQuizMe() {
+      document.getElementById('quiz-me-modal').classList.add('hidden');
+    }
+
+    function filterQuizMe() {
+      const filter = document.getElementById('quiz-lesson-filter').value;
+      quizMeDeck = buildQuizMeDeck(filter);
+      quizMeIndex = 0;
+      renderQuizMeItem();
+    }
+
+    function renderQuizMeItem() {
+      const promptEl = document.getElementById('quiz-me-prompt');
+      const hintEl = document.getElementById('quiz-me-hint');
+      const answerEl = document.getElementById('quiz-me-answer');
+      const ratingEl = document.getElementById('quiz-me-rating');
+      const finishedEl = document.getElementById('quiz-me-finished');
+      const cardEl = document.getElementById('quiz-me-card');
+
+      hintEl.classList.add('hidden');
+      answerEl.classList.add('hidden');
+      finishedEl.classList.add('hidden');
+      ratingEl.classList.remove('hidden');
+      cardEl.classList.remove('hidden');
+
+      if (!quizMeDeck.length) {
+        promptEl.textContent = 'No questions are available for this lesson yet.';
+        document.getElementById('quiz-me-counter').textContent = '0 questions';
+        ratingEl.classList.add('hidden');
+        return;
+      }
+
+      if (quizMeIndex >= quizMeDeck.length) {
+        cardEl.classList.add('hidden');
+        ratingEl.classList.add('hidden');
+        finishedEl.classList.remove('hidden');
+        const results = quizMeDeck.map((item) => appState.quizResults[item.id]).filter(Boolean);
+        const known = results.filter((value) => value === 'known').length;
+        const practice = results.filter((value) => value === 'practice').length;
+        document.getElementById('quiz-me-counter').textContent = 'Complete';
+        document.getElementById('quiz-me-finished-detail').textContent = `${known} marked “I Know It” · ${practice} marked “Need Practice”. You can practice this set again anytime.`;
+        updateQuizMeScore();
+        return;
+      }
+
+      const item = quizMeDeck[quizMeIndex];
+      document.getElementById('quiz-me-counter').textContent = `Question ${quizMeIndex + 1} of ${quizMeDeck.length}`;
+      document.getElementById('quiz-me-lesson').textContent = item.lessonTitle;
+      document.getElementById('quiz-me-kind').textContent = item.kind;
+      promptEl.textContent = item.prompt;
+      hintEl.textContent = `Hint: ${item.hint}`;
+      answerEl.textContent = item.answer;
+      const currentRating = appState.quizResults[item.id];
+      document.getElementById('quiz-me-rating').querySelector('p').textContent = currentRating
+        ? `Your previous rating: ${currentRating === 'known' ? 'I Know It' : 'Need Practice'}. You can update it.`
+        : 'How well do you know this?';
+      updateQuizMeScore();
+    }
+
+    function revealQuizHint() {
+      document.getElementById('quiz-me-hint').classList.remove('hidden');
+    }
+
+    function revealQuizAnswer() {
+      document.getElementById('quiz-me-answer').classList.remove('hidden');
+    }
+
+    function rateQuizItem(rating) {
+      const item = quizMeDeck[quizMeIndex];
+      if (!item) return;
+      appState.quizResults[item.id] = rating;
+      saveState();
+      updateQuizMeScore();
+      nextQuizItem();
+    }
+
+    function updateQuizMeScore() {
+      const filter = document.getElementById('quiz-lesson-filter')?.value || 'all';
+      const deck = buildQuizMeDeck(filter);
+      const known = deck.filter((item) => appState.quizResults[item.id] === 'known').length;
+      const practice = deck.filter((item) => appState.quizResults[item.id] === 'practice').length;
+      const scoreEl = document.getElementById('quiz-me-score');
+      if (scoreEl) scoreEl.textContent = `${known} known · ${practice} need practice`;
+    }
+
+    function nextQuizItem() {
+      if (quizMeIndex < quizMeDeck.length) quizMeIndex++;
+      renderQuizMeItem();
+    }
+
+    function previousQuizItem() {
+      quizMeIndex = Math.max(0, quizMeIndex - 1);
+      renderQuizMeItem();
+    }
+
+    function restartQuizMe() {
+      quizMeDeck = buildQuizMeDeck(document.getElementById('quiz-lesson-filter').value);
+      quizMeIndex = 0;
+      renderQuizMeItem();
+    }
+
+    /**
+     * Non-intrusive Toast Notification
+     */
+    function showToast(message, isError = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold text-white transition-all duration-300 ${
+        isError ? 'bg-rose-600' : 'bg-forest-900 border border-brand-400/50'
+      }`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    /**
+     * Initialize listeners and render page on load
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderStudyGuide();
+
+      document.getElementById('student-name').addEventListener('input', (e) => {
+        appState.studentName = e.target.value.trim();
+        saveState();
+      });
+      document.getElementById('student-last-initial').addEventListener('input', (e) => {
+        appState.lastInitial = e.target.value.replace(/[^a-z]/gi, '').slice(0, 1).toUpperCase();
+        e.target.value = appState.lastInitial;
+        saveState();
+      });
+      document.getElementById('student-period').addEventListener('input', (e) => {
+        appState.studentPeriod = e.target.value;
+        saveState();
+      });
+      document.getElementById('student-date').addEventListener('input', (e) => {
+        appState.studentDate = e.target.value;
+        saveState();
+      });
+      document.getElementById('unit-extra-notes').addEventListener('input', (e) => {
+        appState.unitExtraNotes = e.target.value;
+        saveState();
+      });
+
+      ['student-name', 'student-last-initial', 'student-period'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', () => {
+          loadFromCloud(getCurrentIdentity());
+        });
+      });
+
+      const identity = getCurrentIdentity();
+      if (identity) loadFromCloud(identity);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') syncToCloud(false);
+      });
+    });
+
+    window.addEventListener('beforeprint', syncPrintMirrors);
+
+    // Cloudflare Worker API used by the CS2 Section 1 study guide.
+    const CLOUDFLARE_API_URL = 'https://cs2-section-1-study-guide.peyton-pocock.workers.dev';
+    const GUIDE_PERIOD_PREFIX = '3D Printing - ';
+    let cloudSyncTimer = null;
+    let isLoadingFromCloud = false;
+
+    function getCurrentIdentity() {
+      const firstName = (document.getElementById('student-name')?.value || '').trim();
+      const lastInitial = (document.getElementById('student-last-initial')?.value || '').trim().slice(0, 1).toUpperCase();
+      const period = (document.getElementById('student-period')?.value || '').trim();
+      if (!firstName || !lastInitial || !period) return null;
+      return {
+        firstName,
+        lastInitial,
+        classPeriod: `${GUIDE_PERIOD_PREFIX}${period}`,
+        identityKey: `${firstName.toLowerCase()}|${lastInitial.toLowerCase()}|${period.toLowerCase()}`
+      };
+    }
+
+    function setCloudBadge(text, stateType = 'ok') {
+      const statusEl = document.getElementById('autosave-badge');
+      if (!statusEl) return;
+      const dotColor = stateType === 'saving' ? 'bg-amber-300' : stateType === 'error' ? 'bg-rose-400' : 'bg-emerald-300';
+      statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span> ${text}`;
+    }
+
+    function queueCloudSync() {
+      if (isLoadingFromCloud) return;
+      if (!getCurrentIdentity()) return;
+      setCloudBadge('Saving to Cloudflare...', 'saving');
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => syncToCloud(false), 1000);
+    }
+
+    async function loadFromCloud(identity = getCurrentIdentity()) {
+      if (!identity) {
+        setCloudBadge('Enter name, initial & period to save', 'error');
+        return;
+      }
+
+      clearTimeout(cloudSyncTimer);
+      isLoadingFromCloud = true;
+      setCloudBadge('Loading saved progress...', 'saving');
+
+      const params = new URLSearchParams({
+        firstName: identity.firstName,
+        lastInitial: identity.lastInitial,
+        classPeriod: identity.classPeriod
+      });
+
+      try {
+        const response = await fetch(`${CLOUDFLARE_API_URL}/api/progress?${params.toString()}`);
+        if (!response.ok) throw new Error(`Cloudflare returned ${response.status}`);
+        const data = await response.json();
+
+        if (data.found && data.progress) {
+          const cloudProgress = typeof data.progress === 'string'
+            ? JSON.parse(data.progress)
+            : data.progress;
+          appState = mergeState(cloudProgress);
+        } else if (appState.cloudIdentity !== identity.identityKey) {
+          // A different student with no saved record starts with a clean copy.
+          appState = getDefaultState();
+        }
+
+        appState.studentName = identity.firstName;
+        appState.lastInitial = identity.lastInitial;
+        appState.studentPeriod = (document.getElementById('student-period')?.value || '').trim();
+        appState.cloudIdentity = identity.identityKey;
+        saveState(true);
+        renderStudyGuide();
+        isLoadingFromCloud = false;
+
+        if (data.found) {
+          setCloudBadge('Progress loaded from Cloudflare', 'ok');
+        } else {
+          setCloudBadge('New Cloudflare progress record', 'ok');
+          await syncToCloud(false);
+        }
+      } catch (error) {
+        isLoadingFromCloud = false;
+        console.error('Cloudflare load error:', error);
+        setCloudBadge('Browser Save Only (Cloudflare unavailable)', 'error');
+      }
+    }
+
+    async function syncToCloud(isManual = false) {
+      const identity = getCurrentIdentity();
+      if (!identity) {
+        setCloudBadge('Enter name, initial & period to save', 'error');
+        if (isManual) showToast('Enter your first name, last initial, and class period first.', true);
+        return;
+      }
+
+      appState.studentName = identity.firstName;
+      appState.lastInitial = identity.lastInitial;
+      appState.studentPeriod = (document.getElementById('student-period')?.value || '').trim();
+      appState.cloudIdentity = identity.identityKey;
+
+      setCloudBadge('Saving to Cloudflare...', 'saving');
+      try {
+        const response = await fetch(`${CLOUDFLARE_API_URL}/api/progress`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName: identity.firstName,
+            lastInitial: identity.lastInitial,
+            classPeriod: identity.classPeriod,
+            progress: appState
+          })
+        });
+        if (!response.ok) throw new Error(`Cloudflare returned ${response.status}`);
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message || 'Save failed');
+        setCloudBadge('Saved to Cloudflare', 'ok');
+        if (isManual) showToast('Progress saved to Cloudflare!');
+      } catch (error) {
+        console.error('Cloudflare save error:', error);
+        setCloudBadge('Cloud Save Error (Saved in Browser)', 'error');
+        if (isManual) showToast('Could not save to Cloudflare. Your browser copy is still saved.', true);
+      }
+    }
+  </script>
+</body>
+</html>
